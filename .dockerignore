@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!index.php
+!api.php
+!config.php
+!database.php
+!assets/
+!assets/**
+!docker/
+!docker/**
