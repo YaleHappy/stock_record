@@ -317,3 +317,20 @@ tbody tr:hover { background:#263b57; }
 .selected-position td:last-child { background:#153e4b; }
 
 @media(min-width:761px) { .stock-row { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+/* Account-level valuation stays independent of cash and the filtered table. */
+.account-market { display:flex; align-items:baseline; gap:12px; margin-left:auto; color:var(--muted); font-size:16px; }
+.account-market strong { color:#8ae6d5; font-size:23px; font-variant-numeric:tabular-nums; }
+.account-market + .intraday-jump { margin-left:0; }
+.table-footer strong.return-up { color:var(--red); }
+.table-footer strong.return-down { color:var(--green); }
+@media(max-width:1000px) {
+ .overview-heading { flex-wrap:wrap; }
+ .account-market { gap:8px; }
+ .account-market strong { font-size:21px; }
+}
+@media(max-width:760px) {
+ .account-market { grid-column:1/-1; grid-row:3; margin-left:0; font-size:14px; white-space:nowrap; }
+ .account-market strong { font-size:19px; }
+ .account-market + .intraday-jump { margin-left:auto; }
+}

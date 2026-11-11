@@ -32,7 +32,7 @@ header('Expires: 0');
     </div>
     <main>
       <section id="view-overview" class="workspace-view">
-        <div class="page-heading overview-heading"><h2 id="currentPortfolioName">載入中</h2><div class="account-cost"><span id="costLabel">紀錄成本</span> <strong id="stockTotal">—</strong></div><button class="gray-btn intraday-jump" onclick="openIntraday()">盤中工具 ↗</button></div>
+        <div class="page-heading overview-heading"><h2 id="currentPortfolioName">載入中</h2><div class="account-cost"><span id="costLabel">投入成本</span> <strong id="stockTotal">—</strong></div><div class="account-market"><span>預估總市值</span><strong id="marketValueTotal">—</strong></div><button class="gray-btn intraday-jump" onclick="openIntraday()">盤中工具 ↗</button></div>
         <div class="workstation"><div class="holdings-area">
         <section class="card portfolio-card">
           <div class="section-title"><h3>持股明細 <span class="count-badge" id="holdingCount">0</span></h3><button class="primary-btn" onclick="openStockForm()">＋ 新增持股</button></div>
@@ -45,7 +45,7 @@ header('Expires: 0');
           <div class="table-scroll"><table><thead><tr>
             <th aria-label="自訂排序">排序</th><th>代號</th><th>名稱</th><th>股數</th><th>成本金額</th><th>均價</th><th>收盤價</th><th class="valuation-col">預估 EPS</th><th class="valuation-col">本益比</th><th>預估損益</th><th>預估報酬率</th><th>成本占比</th><th>操作</th>
           </tr></thead><tbody id="portfolioTable"></tbody></table></div>
-          <div class="table-footer"><span id="visibleCount"></span><span>紀錄成本＋現金：<strong id="portfolioTotal">—</strong></span></div>
+          <div class="table-footer"><span id="visibleCount"></span><span>未實現損益：<strong id="unrealizedProfitTotal">—</strong></span></div>
         </section>
         <details class="card stock-entry" id="stockEntry">
           <summary><span id="formTitle">新增持股</span><span class="details-hint">展開填寫 ＋</span></summary>

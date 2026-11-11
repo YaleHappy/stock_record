@@ -426,19 +426,47 @@ async function clearAll() {
 function estimatedProfit(stock) {
   const average = Number(stock.average_price);
   const close = Number(stock.close_price);
-  if (stock.shares === null || stock.shares === undefined) return null;
+  if (stock.shares === null || stock.shares === undefined || stock.shares_known === false) return null;
   const shares = Number(stock.shares);
   if (!Number.isFinite(average) || !Number.isFinite(close) || !Number.isFinite(shares) || average <= 0 || close <= 0 || shares < 0) return null;
   return (close - average) * shares;
 }
 
+function estimatedMarketValue(stock) {
+  if (stock.shares === null || stock.shares === undefined || stock.shares_known === false) return null;
+  const shares = Number(stock.shares);
+  const close = Number(stock.close_price);
+  if (!Number.isFinite(shares) || shares < 0) return null;
+  if (shares === 0) return 0;
+  if (!Number.isFinite(close) || close <= 0) return null;
+  return shares * close;
+}
+
+function totalWhenComplete(stocks, calculate) {
+  let total = 0;
+  for (const stock of stocks) {
+    const value = calculate(stock);
+    if (value === null || !Number.isFinite(value)) return null;
+    total += value;
+  }
+  return total;
+}
+
+function roundedProfit(value) {
+  const magnitude = Math.round(Math.abs(value));
+  return magnitude === 0 ? 0 : Math.sign(value) * magnitude;
+}
+
 function formatProfit(value) {
-  if (value === null) return "—";
-  return (value > 0 ? "+" : "") + value.toLocaleString("zh-TW", {maximumFractionDigits:2});
+  if (value === null || !Number.isFinite(value)) return "—";
+  const rounded = roundedProfit(value);
+  return (rounded > 0 ? "+" : "") + rounded.toLocaleString("zh-TW", {maximumFractionDigits:0});
 }
 
 function profitClass(value) {
-  return value === null || value === 0 ? "neutral" : value > 0 ? "return-up" : "return-down";
+  if (value === null || !Number.isFinite(value)) return "neutral";
+  const rounded = roundedProfit(value);
+  return rounded === 0 ? "neutral" : rounded > 0 ? "return-up" : "return-down";
 }
 
 function getVisibleStocks() {
@@ -473,12 +501,17 @@ function updateView() {
   const stockTotal = allStocks.reduce((sum, stock) => sum + Number(stock.cost || 0), 0);
   const incompleteCost = allStocks.some(stock => stock.cost === null || stock.cost_known === false);
   const portfolioTotal = incompleteCost ? null : stockTotal + cash;
+  const marketValue = totalWhenComplete(allStocks, estimatedMarketValue);
+  const unrealizedProfit = totalWhenComplete(allStocks, estimatedProfit);
   document.getElementById("currentPortfolioName").textContent = currentPortfolio?.name || "尚無帳戶";
   document.getElementById("accountContext").textContent = `${portfolios.length} 個帳戶 · ${allStocks.length} 筆持股`;
-  document.getElementById("stockTotal").textContent = formatNumber(stockTotal);
+  document.getElementById("stockTotal").textContent = formatNumber(stockTotal) + (incompleteCost ? "（部分）" : "");
   document.getElementById("cashTotal").textContent = formatNumber(cash);
-  document.getElementById("portfolioTotal").textContent = incompleteCost ? "成本待補" : formatNumber(portfolioTotal);
-  document.getElementById("costLabel").textContent = incompleteCost ? "已知成本" : "紀錄成本";
+  document.getElementById("marketValueTotal").textContent = marketValue === null ? "資料待補" : formatNumber(marketValue);
+  const profitTotal = document.getElementById("unrealizedProfitTotal");
+  profitTotal.textContent = unrealizedProfit === null ? "資料待補" : formatProfit(unrealizedProfit) + " 元";
+  profitTotal.className = profitClass(unrealizedProfit);
+  document.getElementById("costLabel").textContent = "投入成本";
   document.getElementById("holdingCount").textContent = allStocks.length;
   document.getElementById("visibleCount").textContent = `顯示 ${stocks.length} / ${allStocks.length} 檔`;
   // Search and sorting should not discard unsaved cash edits.
@@ -543,7 +576,7 @@ function updateView() {
         <div><dt>收盤價</dt><dd>${formatOptionalNumber(stock.close_price) || "—"}</dd></div>
         <div><dt>預估 EPS</dt><dd>${formatOptionalNumber(stock.estimated_eps, 4) || "—"}</dd></div>
         <div><dt>本益比</dt><dd>${formatPeRatio(stock.close_price, stock.estimated_eps)}</dd></div>
-        <div><dt>紀錄成本占比</dt><dd>${percent === null ? "—" : percent.toFixed(2) + "%"}</dd></div>
+        <div><dt>成本占比</dt><dd>${percent === null ? "—" : percent.toFixed(2) + "%"}</dd></div>
       </dl><div class="mobile-stock-actions"><div class="mobile-sort-actions">
         <button type="button" class="gray-btn" data-move="-1" aria-label="上移" ${!manual || index === 0 ? "disabled" : ""}>↑</button>
         <button type="button" class="gray-btn" data-move="1" aria-label="下移" ${!manual || index === allStocks.length - 1 ? "disabled" : ""}>↓</button>
