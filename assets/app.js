@@ -500,8 +500,8 @@ function updateView() {
   const cash = Number(currentPortfolio?.cash || 0);
   const stockTotal = allStocks.reduce((sum, stock) => sum + Number(stock.cost || 0), 0);
   const incompleteCost = allStocks.some(stock => stock.cost === null || stock.cost_known === false);
-  const portfolioTotal = incompleteCost ? null : stockTotal + cash;
   const marketValue = totalWhenComplete(allStocks, estimatedMarketValue);
+  const totalAssets = marketValue === null ? null : marketValue + cash;
   const unrealizedProfit = totalWhenComplete(allStocks, estimatedProfit);
   document.getElementById("currentPortfolioName").textContent = currentPortfolio?.name || "尚無帳戶";
   document.getElementById("accountContext").textContent = `${portfolios.length} 個帳戶 · ${allStocks.length} 筆持股`;
@@ -513,7 +513,8 @@ function updateView() {
   profitTotal.className = profitClass(unrealizedProfit);
   document.getElementById("costLabel").textContent = "投入成本";
   document.getElementById("holdingCount").textContent = allStocks.length;
-  document.getElementById("visibleCount").textContent = `顯示 ${stocks.length} / ${allStocks.length} 檔`;
+  document.getElementById("assetTotal").textContent = totalAssets === null ? "資料待補" : formatNumber(totalAssets);
+  document.getElementById("visibleCount").textContent = `顯示 ${stocks.length} / ${allStocks.length} 檔股票＋現金`;
   // Search and sorting should not discard unsaved cash edits.
   const cashInput = document.getElementById("cashInput");
   if (cashInput.dataset.account !== String(currentPortfolioId) || cashInput.dataset.saved !== String(cash)) {
@@ -526,14 +527,15 @@ function updateView() {
   document.getElementById("holdingSort").title = manual ? "可拖曳股票調整順序" : "檢視排序，不改變自訂順序";
   if (stocks.length === 0) {
     const message = allStocks.length ? "找不到符合的股票，試試其他代號或名稱。" : "還沒有持股，按「＋ 新增持股」建立第一筆。";
-    table.innerHTML = `<tr><td colspan="13" class="empty">${message}</td></tr>`;
+    table.innerHTML = `<tr><td colspan="14" class="empty">${message}</td></tr>`;
     mobileList.innerHTML = `<div class="empty">${message}</div>`;
   }
   if (stocks.length) mobileList.innerHTML = `<div class="mobile-list-head" aria-hidden="true"><span>股票／代號</span><span>收盤／均價</span><span>損益／報酬率</span><span></span></div>`;
   stocks.forEach(stock => {
     const index = allStocks.indexOf(stock);
     const profit = estimatedProfit(stock);
-    const percent = portfolioTotal === null ? null : portfolioTotal === 0 ? 0 : Number(stock.cost) / portfolioTotal * 100;
+    const value = estimatedMarketValue(stock);
+    const percent = totalAssets === null || value === null ? null : totalAssets === 0 ? 0 : value / totalAssets * 100;
     const row = document.createElement("tr");
     row.draggable = manual;
     row.dataset.index = index;
@@ -553,11 +555,12 @@ function updateView() {
       <td data-label="成本金額">${stock.cost === null ? "待補" : formatOptionalNumber(stock.cost)}</td>
       <td data-label="均價">${formatOptionalNumber(stock.average_price) || "—"}</td>
       <td data-label="收盤價">${formatOptionalNumber(stock.close_price) || "—"}</td>
+      <td data-label="目前市值">${value === null ? "待補" : formatOptionalNumber(value)}</td>
       <td class="valuation-col" data-label="預估 EPS">${formatOptionalNumber(stock.estimated_eps, 4) || "—"}</td>
       <td class="valuation-col" data-label="本益比">${formatPeRatio(stock.close_price, stock.estimated_eps)}</td>
       <td data-label="預估損益" class="${profitClass(profit)}">${formatProfit(profit)}</td>
       <td data-label="預估報酬率" class="${returnRateClass(stock.average_price, stock.close_price)}">${formatReturnRate(stock.average_price, stock.close_price) || "—"}</td>
-      <td data-label="成本占比"><span class="percent">${percent === null ? "—" : percent.toFixed(2) + "%"}</span></td>
+      <td data-label="市值占比"><span class="percent">${percent === null ? "—" : percent.toFixed(2) + "%"}</span></td>
       <td data-label="操作"><div class="action-wrap"><button class="trade-btn" onclick="openIntraday(${Number(stock.id)})">加減碼</button><button class="edit-btn" onclick="editStock(${Number(stock.id)})">修改</button><button class="delete-stock-btn" aria-label="刪除 ${escapeHtml(stock.name)}" onclick="deleteStock(${Number(stock.id)})">刪除</button></div></td>`;
     table.appendChild(row);
     const item = document.createElement("details");
@@ -574,9 +577,10 @@ function updateView() {
         <div><dt>成本金額</dt><dd>${stock.cost === null ? "待補" : formatOptionalNumber(stock.cost) + " 元"}</dd></div>
         <div><dt>均價</dt><dd>${formatOptionalNumber(stock.average_price) || "—"}</dd></div>
         <div><dt>收盤價</dt><dd>${formatOptionalNumber(stock.close_price) || "—"}</dd></div>
+        <div><dt>目前市值</dt><dd>${value === null ? "待補" : formatOptionalNumber(value) + " 元"}</dd></div>
         <div><dt>預估 EPS</dt><dd>${formatOptionalNumber(stock.estimated_eps, 4) || "—"}</dd></div>
         <div><dt>本益比</dt><dd>${formatPeRatio(stock.close_price, stock.estimated_eps)}</dd></div>
-        <div><dt>成本占比</dt><dd>${percent === null ? "—" : percent.toFixed(2) + "%"}</dd></div>
+        <div><dt>市值占比</dt><dd>${percent === null ? "—" : percent.toFixed(2) + "%"}</dd></div>
       </dl><div class="mobile-stock-actions"><div class="mobile-sort-actions">
         <button type="button" class="gray-btn" data-move="-1" aria-label="上移" ${!manual || index === 0 ? "disabled" : ""}>↑</button>
         <button type="button" class="gray-btn" data-move="1" aria-label="下移" ${!manual || index === allStocks.length - 1 ? "disabled" : ""}>↓</button>
@@ -587,6 +591,18 @@ function updateView() {
     item.querySelectorAll("[data-move]").forEach(button => button.addEventListener("click", () => moveMobileStock(stock.id, Number(button.dataset.move))));
     mobileList.appendChild(item);
   });
+  // Cash is a fixed account asset, independent of stock filtering and reordering.
+  const cashPercent = totalAssets === null ? "—" : (totalAssets === 0 ? 0 : cash / totalAssets * 100).toFixed(2) + "%";
+  const cashRow = document.createElement("tr");
+  cashRow.className = "cash-position";
+  cashRow.innerHTML = `<td>—</td><td><span class="code-pill">CASH</span></td><td class="name-cell">現金</td><td>—</td><td>—</td><td>—</td><td>—</td><td data-label="目前市值">${formatOptionalNumber(cash)}</td><td class="valuation-col">—</td><td class="valuation-col">—</td><td>—</td><td>—</td><td><span class="percent">${cashPercent}</span></td><td><button class="edit-btn" type="button">調整現金</button></td>`;
+  cashRow.querySelector("button").addEventListener("click", openCashEditor);
+  table.appendChild(cashRow);
+  const cashCard = document.createElement("div");
+  cashCard.className = "mobile-cash-position";
+  cashCard.innerHTML = `<div><strong>現金</strong><small>CASH</small></div><div class="mobile-cash-amount"><strong>${formatOptionalNumber(cash)} 元</strong><small>市值占比 ${cashPercent}</small></div><button class="edit-btn" type="button">調整</button>`;
+  cashCard.querySelector("button").addEventListener("click", openCashEditor);
+  mobileList.appendChild(cashCard);
 }
 
 async function moveMobileStock(id, offset) {
@@ -694,33 +710,42 @@ function refreshTradePreviews() {
   updateReduceAllocationPreview();
 }
 
+function openCashEditor() {
+  showWorkspace("overview");
+  const input = document.getElementById("cashInput");
+  input.scrollIntoView({behavior:"smooth",block:"center"});
+  input.focus({preventScroll:true});
+}
+
 function calculateAllocation(stock, portfolio, targetPercent, price, mode) {
-  if (!stock) return {message:"請先新增持股"};
+  if (!stock || !portfolio) return {message:"請先新增持股"};
+  if (!['add','reduce'].includes(mode)) return {message:"試算模式不正確"};
   if (targetPercent === null || !Number.isFinite(targetPercent) || targetPercent < 0 || targetPercent > 100 || (mode === "add" && targetPercent === 0)) return {message:"輸入目標比例"};
-  if (portfolio.stocks.some(item => item.cost === null || item.cost_known === false)) return {message:"成本尚未完整，請先補齊再試算占比"};
-  if (mode === "reduce" && (stock.shares === null || stock.shares === undefined)) return {message:"此持股股數待補，暫不試算賣出股數"};
-  const cost = Number(stock.cost || 0);
-  const shares = Number(stock.shares || 0);
+  const marketValue = totalWhenComplete(portfolio.stocks, estimatedMarketValue);
+  if (marketValue === null) return {message:"股數或收盤價尚未完整，無法試算市值占比"};
   const cash = Number(portfolio.cash || 0);
-  const total = portfolio.stocks.reduce((sum, item) => sum + Number(item.cost || 0), 0) + cash;
-  if (total <= 0 || cost <= 0) return {message:"紀錄金額不足，無法試算"};
-  const ratio = targetPercent / 100;
-  if (mode === "add" && total * ratio <= cost) return {message:"已達目標比例"};
-  if (mode === "reduce" && ratio >= cost / total) return {message:"目前未超過目標比例"};
+  const total = marketValue + cash;
+  if (!Number.isFinite(cash) || cash < 0 || total <= 0) return {message:"資產資料不足，無法試算"};
   if (!Number.isFinite(price) || price <= 0) return {message:"請先填收盤價"};
-  if (mode === "add") {
-    const quantity = Math.ceil((total * ratio - cost) / price);
-    const amount = quantity * price;
-    return {quantity, amount, cash:cash - amount};
-  }
-  if (shares <= 0) return {message:"股數不足，無法試算"};
-  const perShareCost = cost / shares;
-  const denominator = perShareCost + ratio * (price - perShareCost);
-  if (denominator <= 0) return {message:"無法依此比例試算"};
-  const rawQuantity = (cost - ratio * total) / denominator;
-  const quantity = Math.min(shares, Number.isInteger(shares) ? Math.ceil(rawQuantity) : Math.ceil(rawQuantity * 10000) / 10000);
+  const value = estimatedMarketValue(stock);
+  if (value === null) return {message:"此持股資料待補"};
+  const shares = Number(stock.shares);
+  const targetValue = total * targetPercent / 100;
+  const delta = mode === 'add' ? targetValue - value : value - targetValue;
+  if (delta <= 1e-8) return {message:mode === 'add' ? "已達目標市值占比" : "目前未超過目標市值占比"};
+  const step = mode === 'reduce' && !Number.isInteger(shares) ? 0.0001 : 1;
+  let quantity = Math.ceil(delta / price / step - 1e-10) * step;
+  quantity = Number(quantity.toFixed(4));
+  if (mode === 'reduce') quantity = Math.min(shares, quantity);
   const amount = quantity * price;
-  return {quantity, amount, cash:cash + amount};
+  const afterCash = cash + (mode === 'add' ? -amount : amount);
+  const afterValue = value + (mode === 'add' ? amount : -amount);
+  const average = Number(stock.average_price);
+  const realizedProfit = mode === 'reduce' && Number.isFinite(average) && average > 0 ? (price - average) * quantity : null;
+  return {quantity, amount, cash:Math.abs(afterCash) < 1e-8 ? 0 : afterCash,
+    currentPercent:value / total * 100, resultingPercent:Math.max(0,afterValue) / total * 100,
+    totalAssets:total, realizedProfit, affordableQuantity:Math.floor(cash / price + 1e-10),
+    feasible:afterCash >= -1e-8};
 }
 
 function renderAllocation(mode) {
@@ -731,7 +756,7 @@ function renderAllocation(mode) {
   const raw = target.value.trim();
   const result = calculateAllocation(stock, currentPortfolio, raw === "" ? null : Number(raw), Number(stock?.close_price), mode);
   if (result.message) { output.innerHTML = `<div class="trade-placeholder">${result.message}</div>`; return; }
-  output.innerHTML = `<div><span>預估${isAdd ? "買入" : "賣出"}</span><strong>${formatShares(result.quantity)} 股</strong></div><div><span>試算金額</span><strong>${formatOptionalNumber(result.amount)} 元</strong></div><div class="cash-projection"><span>試算後現金</span><strong class="${result.cash < 0 ? "return-up" : ""}">${formatOptionalNumber(result.cash)} 元</strong></div>${result.cash < 0 ? `<div class="cash-warning">現金不足 ${formatOptionalNumber(-result.cash)} 元</div>` : ""}`;
+  output.innerHTML = `<div><span>目前市值占比</span><strong>${result.currentPercent.toFixed(2)}%</strong></div><div><span>預估${isAdd ? "買入" : "賣出"}</span><strong>${formatShares(result.quantity)} 股</strong></div><div><span>試算金額</span><strong>${formatOptionalNumber(result.amount)} 元</strong></div><div><span>試算後占比</span><strong>${result.resultingPercent.toFixed(2)}%</strong></div>${!isAdd ? `<div><span>預估已實現損益</span><strong class="${profitClass(result.realizedProfit)}">${formatProfit(result.realizedProfit)}${result.realizedProfit === null ? '' : ' 元'}</strong></div>` : ''}<div class="cash-projection"><span>試算後現金</span><strong class="${result.cash < 0 ? "return-up" : ""}">${formatOptionalNumber(result.cash)} 元</strong></div>${!result.feasible ? `<div class="cash-warning">現金不足 ${formatOptionalNumber(-result.cash)} 元；現金最多可買 ${formatShares(result.affordableQuantity)} 股</div>` : ""}<p class="trade-estimate-note">依收盤價試算，未計交易費用</p>`;
 }
 
 function updateAllocationPreview() { renderAllocation("add"); }

@@ -51,7 +51,7 @@ input[type=checkbox] { width:15px; height:15px; accent-color:var(--blue); flex-s
 .sort-field select { width:180px; }
 .checkbox-label { margin:0 0 0 auto; display:flex; align-items:center; gap:7px; white-space:nowrap; font-size:15px; }
 .table-scroll { overflow-x:auto; }
-table { width:100%; border-collapse:collapse; font-size:16px; min-width:1180px; font-variant-numeric:tabular-nums; }
+table { width:100%; border-collapse:collapse; font-size:16px; min-width:1280px; font-variant-numeric:tabular-nums; }
 th,td { padding:16px 10px; text-align:right; white-space:nowrap; border-bottom:1px solid #2a3547; }
 th { color:#92a4bf; background:#172130; font-weight:500; font-size:14px; }
 th:nth-child(1),td:nth-child(1) { width:32px; text-align:center; padding-left:0; padding-right:0; }
@@ -71,7 +71,7 @@ tr.dragging { opacity:.4; }
 tr.drag-over td { border-top:2px solid var(--blue); }
 .valuation-col { display:none; }
 .show-valuation .valuation-col { display:table-cell; }
-.show-valuation table { min-width:1400px; }
+.show-valuation table { min-width:1500px; }
 .table-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-top:18px; color:var(--muted); font-size:15px; }
 .table-footer strong { color:#a9bcda; font-weight:600; }
 .hint { color:var(--muted); font-size:15px; line-height:1.8; margin:0 0 16px; }
@@ -334,3 +334,13 @@ tbody tr:hover { background:#263b57; }
  .account-market strong { font-size:19px; }
  .account-market + .intraday-jump { margin-left:auto; }
 }
+
+.cash-position { background:#173343; }
+.cash-position .code-pill { background:#22515c; color:#9be7d7; }
+.cash-position td:last-child { background:#173343; }
+.mobile-cash-position { display:flex; align-items:center; gap:12px; padding:18px 0; border-top:1px solid #385a6e; }
+.mobile-cash-position strong,.mobile-cash-position small { display:block; }
+.mobile-cash-position small { color:var(--muted); font-size:14px; margin-top:4px; }
+.mobile-cash-amount { margin-left:auto; text-align:right; color:#8ae6d5; }
+.trade-estimate-note { margin:12px 0 0; font-size:13px; color:var(--muted); }
+.table-footer { flex-wrap:wrap; }

@@ -43,9 +43,9 @@ header('Expires: 0');
           </div>
           <div id="mobilePortfolioList" class="mobile-portfolio-list"></div>
           <div class="table-scroll"><table><thead><tr>
-            <th aria-label="自訂排序">排序</th><th>代號</th><th>名稱</th><th>股數</th><th>成本金額</th><th>均價</th><th>收盤價</th><th class="valuation-col">預估 EPS</th><th class="valuation-col">本益比</th><th>預估損益</th><th>預估報酬率</th><th>成本占比</th><th>操作</th>
+            <th aria-label="自訂排序">排序</th><th>代號</th><th>名稱</th><th>股數</th><th>成本金額</th><th>均價</th><th>收盤價</th><th>目前市值</th><th class="valuation-col">預估 EPS</th><th class="valuation-col">本益比</th><th>預估損益</th><th>預估報酬率</th><th>市值占比</th><th>操作</th>
           </tr></thead><tbody id="portfolioTable"></tbody></table></div>
-          <div class="table-footer"><span id="visibleCount"></span><span>未實現損益：<strong id="unrealizedProfitTotal">—</strong></span></div>
+          <div class="table-footer"><span id="visibleCount"></span><span>總資產（含現金）：<strong id="assetTotal">—</strong></span><span>未實現損益：<strong id="unrealizedProfitTotal">—</strong></span></div>
         </section>
         <details class="card stock-entry" id="stockEntry">
           <summary><span id="formTitle">新增持股</span><span class="details-hint">展開填寫 ＋</span></summary>
@@ -80,8 +80,8 @@ header('Expires: 0');
           <section class="card cash-card"><div class="section-title"><h3>可用現金</h3><span class="cash-edit-state" id="cashEditState" hidden>未儲存</span><button class="text-btn mobile-return" onclick="backToHoldings()">返回持股 ↑</button><span class="cash-icon" aria-hidden="true">＄</span></div><div id="cashTotal" class="cash-value">—</div><div class="cash-row"><label class="sr-only" for="cashInput">修改可用現金</label><input id="cashInput" oninput="updateCashDraft()" type="number" min="0" step="1" placeholder="輸入剩餘現金"><button class="primary-btn" onclick="saveCash()">儲存</button></div></section>
           <section class="card trading-card"><div class="section-title"><h3>盤中試算</h3><button class="text-btn" onclick="editIntradayStock()">修改持股 ↗</button></div>
             <div class="trade-tabs" role="group" aria-label="加減碼模式"><button class="active" type="button" data-trade-mode="add" aria-pressed="true" onclick="setTradeMode('add')">加碼</button><button type="button" data-trade-mode="reduce" aria-pressed="false" onclick="setTradeMode('reduce')">減碼</button></div>
-            <div id="trade-add" class="trade-pane"><label for="targetStockSelect">加碼標的</label><select id="targetStockSelect" onchange="selectTradeStock(this.value)"></select><label for="targetPercentInput">目標成本占比（%）</label><input type="number" id="targetPercentInput" placeholder="例如：70" min="0" max="100" step="0.1" oninput="updateAllocationPreview()"><div id="allocationPreview" class="trade-result" aria-live="polite">輸入目標比例</div></div>
-            <div id="trade-reduce" class="trade-pane" hidden><label for="reduceStockSelect">減碼標的</label><select id="reduceStockSelect" onchange="selectTradeStock(this.value)"></select><label for="reduceTargetPercentInput">降至成本占比（%）</label><input type="number" id="reduceTargetPercentInput" placeholder="例如：30" min="0" max="100" step="0.1" oninput="updateReduceAllocationPreview()"><div id="reduceAllocationPreview" class="trade-result" aria-live="polite">輸入目標比例</div></div>
+            <div id="trade-add" class="trade-pane"><label for="targetStockSelect">加碼標的</label><select id="targetStockSelect" onchange="selectTradeStock(this.value)"></select><label for="targetPercentInput">目標市值占比（%）</label><input type="number" id="targetPercentInput" placeholder="例如：70" min="0" max="100" step="0.1" oninput="updateAllocationPreview()"><div id="allocationPreview" class="trade-result" aria-live="polite">輸入目標比例</div></div>
+            <div id="trade-reduce" class="trade-pane" hidden><label for="reduceStockSelect">減碼標的</label><select id="reduceStockSelect" onchange="selectTradeStock(this.value)"></select><label for="reduceTargetPercentInput">降至市值占比（%）</label><input type="number" id="reduceTargetPercentInput" placeholder="例如：30" min="0" max="100" step="0.1" oninput="updateReduceAllocationPreview()"><div id="reduceAllocationPreview" class="trade-result" aria-live="polite">輸入目標比例</div></div>
           </section>
         </aside></div>
       </section>
